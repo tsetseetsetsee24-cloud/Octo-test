@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f6f8" />
+    <meta name="description" content="Газар зүйн жишиг болон AI сорил зохиож, Монгол орон ба дэлхийн тухай мэдлэгээ шалгаарай." />
+    <title>Сорил — Газар зүйн мэдлэг</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Сорил нүүр">
+          <span class="brand-mark" aria-hidden="true">С</span>
+          <span>сорил<span class="brand-period">.</span></span>
+        </a>
+        <p class="side-label">СУРАЛЦАХ ОРЧИН</p>
+        <nav class="side-nav" aria-label="Үндсэн цэс">
+          <a class="nav-item selected" href="#builder"><span aria-hidden="true">✳</span> Тест зохиох</a>
+          <a class="nav-item" href="#journey"><span aria-hidden="true">↗</span> Миний ахиц</a>
+          <a class="nav-item" href="#subjects"><span aria-hidden="true">▦</span> Хичээлүүд <span class="nav-count">17</span></a>
+        </nav>
+        <section class="sidebar-tip">
+          <span class="tip-icon" aria-hidden="true">✦</span>
+          <strong>Өдөр бүр нэг алхам.</strong>
+          <p>Богино давтлага ч мэдлэгийг бататгана. Өөрийгөө сорьж үзээрэй!</p>
+        </section>
+        <div class="sidebar-bottom">
+          <span class="avatar" aria-hidden="true">✎</span>
+          <span><strong>Миний суралцах булан</strong><small>Амжилт хүсье!</small></span>
+        </div>
+      </aside>
+
+      <section class="main-panel">
+        <header class="topbar">
+          <p><span class="status-dot"></span> Газрын зураг уншиж, дэлхийг танин мэдье</p>
+          <a class="top-link" href="#subjects">Хичээлүүдтэй танилцах <span aria-hidden="true">↗</span></a>
+        </header>
+
+        <div class="content">
+          <section class="welcome" id="builder">
+            <div class="welcome-copy">
+              <p class="eyebrow"><span></span> ГАЗАР ЗҮЙ · МОНГОЛ ОРОН · ДЭЛХИЙН БҮС НУТАГ</p>
+              <h1>Дэлхийгээ <span>таньж</span><br />урагшилъя.</h1>
+              <p class="intro">1–12-р ангийн газар зүйн сэдвээр анги, бүлгээ сонгоод олон асуулттай сорил ажиллуул. Анги бүрийн жишиг асуулт болон AI-аар шинээр үүсгэсэн тестээр мэдлэгээ бататга.</p>
+              <div class="hero-stats" aria-label="Сорилын мэдээлэл">
+                <div><strong id="questionBankCount">360+</strong><span>жишиг асуулт</span></div>
+                <i></i>
+                <div><strong id="topicBankCount">96+</strong><span>сэдэв</span></div>
+                <i></i>
+                <div><strong id="subjectBankCount">17</strong><span>хичээл</span></div>
+              </div>
+              <a class="hero-cta" href="#builder">Газар зүйн сорилоо эхлүүлэх <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="art-orbit orbit-a"></div>
+              <div class="art-orbit orbit-b"></div>
+              <div class="art-spark spark-a">✦</div>
+              <div class="art-spark spark-b">✳</div>
+              <div class="art-core"><span>С</span></div>
+              <div class="art-badge badge-top">+1 <span>шинэ мэдлэг</span></div>
+              <div class="art-badge badge-bottom">Өнөөдрийн зорилго <strong>Би чадна!</strong></div>
+            </div>
+          </section>
+
+          <section class="progress-overview" id="journey" aria-label="Таны суралцах ахиц">
+            <article class="xp-card">
+              <div class="xp-card-top">
+                <div>
+                  <p class="eyebrow">МИНИЙ СУРАЛЦАХ АЯЛАЛ</p>
+                  <h2 id="levelTitle">Шинэ аялагч</h2>
+                </div>
+                <span class="level-badge" id="levelBadge">I</span>
+              </div>
+              <div class="xp-total"><strong id="xpTotal">0</strong><span>XP</span><span class="xp-caption">нийт туршлагын оноо</span></div>
+              <div class="xp-track"><span id="xpProgressBar"></span></div>
+              <div class="xp-track-labels"><span id="xpLevelLabel">1-р түвшин</span><span id="xpNextLabel">Дараагийн түвшин хүртэл 100 XP</span></div>
+              <div class="journey-stats">
+                <div><span class="journey-stat-icon fire">♨</span><span><strong id="streakValue">0 өдөр</strong><small>тасралтгүй суралцсан</small></span></div>
+                <div><span class="journey-stat-icon star">✦</span><span><strong id="testsTaken">0</strong><small>тест дуусгасан</small></span></div>
+                <div><span class="journey-stat-icon medal">🏅</span><span><strong id="bestAccuracy">—</strong><small>хамгийн сайн оноо</small></span></div>
+              </div>
+            </article>
+            <article class="league-card">
+              <div class="league-heading">
+                <div><p class="eyebrow">НАЙРСАГ ӨРСӨЛДӨӨН</p><h2>Хичээлүүдийн лиг</h2></div>
+                <span class="league-live"><i></i> Таны ахиц</span>
+              </div>
+              <p class="league-note">Хичээл бүрт цуглуулсан XP-ээрээ өөрийн амжилтыг харьцуулаарай.</p>
+              <div class="leaderboard" id="leaderboard"></div>
+              <p class="league-footnote">Лигийн оноо энэ төхөөрөмжид хадгалагдана.</p>
+            </article>
+          </section>
+
+          <section class="competition-card" id="competition" aria-labelledby="competitionHeading">
+            <header class="competition-heading">
+              <div>
+                <p class="eyebrow">НАЙЗУУД · АНГИУД · ДЭЛХИЙН УЛСУУД</p>
+                <h2 id="competitionHeading">Хамтдаа өрсөлдье</h2>
+                <p>Өөр нууц нэр сонгоод өрөөний кодоор найзуудаа урина. Өөр ангитай байсан ч ижил сорилыг өгч, хувиар өрсөлдөнө.</p>
+              </div>
+              <span class="competition-globe" aria-hidden="true">◎</span>
+            </header>
+            <div class="competition-grid">
+              <div class="competition-play">
+                <form id="competitionProfileForm" class="competition-profile">
+                  <h3>Тоглогчийн нэр</h3>
+                  <p>Жинхэнэ нэр, сургууль, холбоо барих мэдээлэл бүү оруулаарай.</p>
+                  <div class="competition-fields">
+                    <label class="field">Нууц нэр<input id="competitionNickname" name="nickname" required minlength="2" maxlength="24" autocomplete="nickname" placeholder="Жишээ: ЦэнхэрОд" /></label>
+                    <label class="field">Улс<input id="competitionCountry" name="country" required maxlength="48" autocomplete="country-name" list="competitionCountries" value="Монгол" placeholder="Улсаа бичнэ үү" /></label>
+                    <label class="field">Миний анги<select id="competitionProfileGrade" name="grade"></select></label>
+                    <datalist id="competitionCountries">
+                      <option value="Монгол"></option><option value="Япон"></option><option value="Өмнөд Солонгос"></option>
+                      <option value="Хятад"></option><option value="АНУ"></option><option value="Канад"></option>
+                      <option value="Их Британи"></option><option value="Герман"></option><option value="Франц"></option>
+                      <option value="Австрали"></option><option value="Шинэ Зеланд"></option><option value="Энэтхэг"></option>
+                      <option value="Казахстан"></option><option value="Орос"></option><option value="Турк"></option>
+                      <option value="Бразил"></option><option value="Индонез"></option><option value="Тайланд"></option>
+                      <option value="Вьетнам"></option><option value="Филиппин"></option><option value="Сингапур"></option>
+                      <option value="Нидерланд"></option><option value="Итали"></option><option value="Испани"></option>
+                      <option value="Украин"></option><option value="Польш"></option><option value="Өмнөд Африк"></option>
+                    </datalist>
+                  </div>
+                  <button class="competition-button" type="submit">Нэрээ хадгалах</button>
+                </form>
+
+                <div class="competition-room-controls">
+                  <h3>Найзтайгаа тоглох</h3>
+                  <label class="field">Өрөөний нэр<input id="competitionRoomTitle" maxlength="60" value="Газар зүйн нөхөрсөг сорил" /></label>
+                  <button class="competition-button" id="createCompetitionRoom" type="button">Шинэ өрөө үүсгэх</button>
+                  <div class="competition-join">
+                    <label class="field" for="competitionRoomCode">Найзын код</label>
+                    <div><input id="competitionRoomCode" maxlength="6" autocomplete="off" placeholder="Жишээ: A7K3Q9" /><button class="competition-button secondary" id="joinCompetitionRoom" type="button">Кодоор нэгдэх</button></div>
+                  </div>
+                </div>
+                <div class="competition-message" id="competitionMessage" role="status" aria-live="polite">Сервертэй холбогдож өрсөлдөөнийг эхлүүлэхэд бэлэн.</div>
+                <section class="competition-room" id="competitionRoomPanel" aria-label="Найзуудын өрөө" hidden>
+                  <div class="competition-room-top">
+                    <div><span class="competition-room-label">НАЙЗДАА ИЛГЭЭХ КОД</span><strong id="competitionRoomCodeLabel"></strong></div>
+                    <button class="competition-copy-button" id="copyCompetitionCode" type="button">Код хуулах</button>
+                  </div>
+                  <p id="competitionRoomTitleLabel"></p>
+                  <div class="competition-members" id="competitionMembers"></div>
+                  <button class="competition-button" id="startCompetitionRoom" type="button">Нөхөрсөг сорилд орох</button>
+                </section>
+                <p class="competition-note">Одоогоор энэ server дээрх хүмүүс хооронд ажиллана. Олон улсын интернет холболтод server-ийг байршуулж, HTTPS тохируулах шаардлагатай.</p>
+              </div>
+
+              <div class="world-leaderboard">
+                <div class="world-leaderboard-heading">
+                  <div><h3>Дэлхийн чансаа</h3><p>Хамгийн өндөр сорилын хувиар эрэмбэлнэ.</p></div>
+                  <span aria-hidden="true">🏆</span>
+                </div>
+                <div class="leaderboard-filters">
+                  <label class="field">Улс<input id="leaderboardCountry" maxlength="48" placeholder="Бүх улс" /></label>
+                  <label class="field">Анги<select id="leaderboardGrade"><option value="">Бүх анги</option></select></label>
+                  <button class="competition-button secondary" id="refreshLeaderboard" type="button">Шинэчлэх</button>
+                </div>
+                <div class="world-leaderboard-list" id="worldLeaderboard" aria-live="polite">
+                  <p class="leaderboard-empty">Чансааг серверээс ачаалж байна...</p>
+                </div>
+                <p class="competition-note">Чансаанд орохын тулд тоглогчийн нэр хадгалаад тестээ дуусгана. Оноо, улс, анги нийтэд харагдана.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="tutor-card" id="tutorCard" aria-live="polite">
+            <div class="tutor-avatar" aria-hidden="true"><span>✦</span><i></i></div>
+            <div class="tutor-copy">
+              <p class="eyebrow">СУРАЛЦАХ ТУСЛАХ</p>
+              <h2 id="tutorTitle">Чамд зориулсан дараагийн алхам</h2>
+              <p id="tutorMessage">Хичээлээ сонгоод эхний тестээ хийгээрэй. Хариултуудаас чинь сурах зөвлөгөө санал болгоно.</p>
+            </div>
+            <a class="tutor-action" href="#builder">Тест сонгох <span aria-hidden="true">→</span></a>
+          </section>
+
+          <section class="ai-study-card" id="aiTutor" aria-labelledby="aiHeading">
+            <header class="ai-card-header">
+              <div class="ai-brand-mark" aria-hidden="true"><span>✦</span></div>
+              <div class="ai-heading-copy">
+                <p class="eyebrow">ХУВИЙН AI БАГШ</p>
+                <h2 id="aiHeading">Юуг ч асуугаарай.</h2>
+                <p>Алхам алхмаар тайлбар, ойлгомжтой жишээ, дүрслэлтэй хариулт.</p>
+              </div>
+              <span class="ai-connection" id="aiConnection" data-state="checking"><i></i><span>Холболт шалгаж байна</span></span>
+            </header>
+
+            <div class="ai-privacy-note">
+              <span aria-hidden="true">ⓘ</span>
+              <span>Таны асуулт, сонгосон анги/хичээл/сэдэв болон нэмэлт багшийн заавар AI хариулт үүсгэхээр OpenAI-д дамжина. Нууц үг, сурагчийн овог нэр болон хувийн мэдээлэл бүү оруулаарай.</span>
+            </div>
+
+            <div class="ai-suggestions" role="group" aria-label="Жишээ асуултууд">
+              <button type="button" class="ai-suggestion" data-prompt="Энэ сэдвийг анх удаа үзэж байгаа хүүхдэд алхам алхмаар тайлбарла.">📖 Энгийнээр тайлбарла</button>
+              <button type="button" class="ai-suggestion" data-prompt="Энэ сэдвээр нэг бодит жишээ гаргаж, шийдлийг алхам алхмаар үзүүл.">✎ Жишээгээр заа</button>
+              <button type="button" class="ai-suggestion" data-prompt="Энэ сэдвийн гол санааг шалгах 3 богино асуулт асуугаад, хариулт бүрийн дараа тайлбарла.">✦ Намайг сорь</button>
+            </div>
+
+            <div class="ai-conversation" id="aiConversation" role="log" aria-live="polite" aria-relevant="additions">
+              <article class="ai-welcome-message">
+                <span class="ai-message-avatar" aria-hidden="true">✦</span>
+                <div>
+                  <strong>Сайн уу! Би чиний AI багш.</strong>
+                  <p>Хичээлээ сонгоод асуултаа бич. Би ойлгомжтой алхам, жишээ болон 3D маягийн дүрслэлээр тайлбарлая.</p>
+                </div>
+              </article>
+            </div>
+
+            <section class="ai-answer-card" id="aiAnswerCard" aria-live="polite" hidden>
+              <div class="ai-answer-header">
+                <span class="ai-answer-tag">AI ТАЙЛБАР</span>
+                <span class="ai-answer-context" id="aiAnswerContext"></span>
+              </div>
+              <h3 id="aiSummary"></h3>
+              <p class="ai-explanation" id="aiExplanation"></p>
+              <ol class="ai-steps" id="aiSteps"></ol>
+              <div class="ai-example-block" id="aiExampleBlock">
+                <span>ЖИШЭЭ</span>
+                <p id="aiExample"></p>
+              </div>
+              <div class="ai-visual">
+                <div class="ai-visual-heading">
+                  <div><span class="eyebrow">ХАРААД ОЙЛГОЁ</span><h4 id="aiVisualTitle"></h4></div>
+                  <span class="visual-3d-badge">ОЙЛГОЛТЫН ЗУРАГ</span>
+                </div>
+                <canvas id="aiVisualCanvas" role="img" aria-label="AI тайлбарт зориулсан ойлголтын дүрслэл"></canvas>
+                <p class="ai-visual-description" id="aiVisualDescription"></p>
+                <div class="ai-visual-labels" id="aiVisualLabels"></div>
+                <p class="ai-visual-disclaimer">Дүрслэл нь ойлголтыг тайлбарлах загвар бөгөөд хэмжээ, байрлалын нарийвчлал баталгаатай биш.</p>
+              </div>
+              <div class="ai-practice" id="aiPractice">
+                <span class="ai-practice-label">ОЙЛГОСНОО ШАЛГАЯ</span>
+                <p id="aiPracticeQuestion"></p>
+                <button class="ai-reveal-button" id="aiRevealButton" type="button" aria-expanded="false" aria-controls="aiPracticeAnswer">Хариултын санааг харах</button>
+                <p class="ai-practice-answer" id="aiPracticeAnswer" hidden></p>
+              </div>
+            </section>
+
+            <div class="ai-error" id="aiError" role="alert" hidden></div>
+            <form class="ai-form" id="aiForm">
+              <label class="sr-only" for="aiQuestion">AI багшаас асуух асуулт</label>
+              <textarea id="aiQuestion" name="question" rows="2" maxlength="1600" placeholder="Юу ойлгомжгүй байна? Энд асуугаарай..." required></textarea>
+              <div class="ai-form-footer">
+                <span><span class="ai-form-dot"></span><span id="aiFormHint">Монгол хэлээр дэлгэрэнгүй тайлбарлана</span></span>
+                <button class="ai-send-button" id="aiSendButton" type="submit"><span>Асуух</span><span aria-hidden="true">↑</span></button>
+              </div>
+            </form>
+            <p class="ai-provider-note">AI-ийн хариулт алдаатай байж болно. Чухал мэдээллийг багш эсвэл сурах бичгээр нягтлаарай.</p>
+          </section>
+
+          <section class="builder-card" aria-labelledby="builderHeading">
+            <div class="card-heading">
+              <div class="heading-icon" aria-hidden="true">✳</div>
+              <div>
+                <h2 id="builderHeading">Шинэ тест зохиох</h2>
+                <p>Анги, хичээл, сэдэв ба бодлогын түвшнээ сонго.</p>
+              </div>
+            </div>
+
+            <form class="builder-form" id="builderForm">
+              <div class="field grade-field">
+                <label for="gradeSelect">Анги</label>
+                <select id="gradeSelect" name="grade" aria-describedby="gradeGuidance"></select>
+              </div>
+              <div class="field">
+                <label for="subjectSelect">Хичээл</label>
+                <select id="subjectSelect" name="subject"></select>
+              </div>
+              <div class="field">
+                <label for="topicSelect">Сэдэв</label>
+                <select id="topicSelect" name="topic"></select>
+              </div>
+              <div class="field">
+                <label for="difficultySelect">Түвшин</label>
+                <select id="difficultySelect" name="difficulty">
+                  <option value="grade">Ангийн жишиг</option>
+                  <option value="advanced" selected>Ахисан · олон алхамт</option>
+                  <option value="deep">Гүнзгий · сорилтын</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="questionCountSelect">Асуултын тоо</label>
+                <select id="questionCountSelect" name="questionCount">
+                  <option value="30" selected>30 асуулт · ангийн жишиг сан</option>
+                  <option value="20">20 асуулт · AI сорил</option>
+                  <option value="30">30 асуулт</option>
+                  <option value="50">50 асуулт · их сорил</option>
+                </select>
+              </div>
+              <div class="builder-actions">
+                <button class="start-button" type="submit"><span id="sampleQuizLabel">Суурь жишиг</span><span aria-hidden="true">→</span></button>
+                <button class="ai-quiz-button" id="aiQuizButton" type="button"><span aria-hidden="true">✦</span><span class="ai-quiz-button-label">AI ахисан сорил үүсгэх</span></button>
+              </div>
+            </form>
+            <div class="field custom-topic-field">
+              <label for="customTopicInput">AI тестэд өөр сэдэв бичих <span>(сонголтоор)</span></label>
+              <input id="customTopicInput" type="text" maxlength="120" placeholder="Жишээ: Монгол орны уур амьсгалын бүс" />
+            </div>
+            <div class="field curriculum-field">
+              <label for="curriculumInput">Нэгж, сурах бичгийн бүлэг эсвэл багшийн заавар <span>(сонголтоор)</span></label>
+              <input id="curriculumInput" name="curriculum" type="text" maxlength="240" placeholder="Жишээ: 8-р анги, Монгол орны уур амьсгал, хур тунадас" />
+            </div>
+            <section class="manual-builder" aria-labelledby="manualBuilderHeading">
+              <button class="manual-builder-toggle" id="manualBuilderToggle" type="button" aria-expanded="false" aria-controls="manualBuilderPanel">
+                <span aria-hidden="true">✎</span>
+                <span><strong>Өөрийн тест зохиох</strong><small>Асуулт, сонголт, зөв хариултаа өөрөө оруул</small></span>
+                <span class="manual-toggle-arrow" aria-hidden="true">⌄</span>
+              </button>
+              <div class="manual-builder-panel" id="manualBuilderPanel" hidden>
+                <div class="manual-builder-heading">
+                  <div><h3 id="manualBuilderHeading">Шинэ тестээ зохиогоорой</h3><p>Хамгийн багадаа нэг асуулт оруулна. Асуулт бүрт 2-4 сонголт, нэг зөв хариулт сонго.</p></div>
+                </div>
+                <form id="manualQuizForm">
+                  <div class="manual-quiz-meta">
+                    <label class="field">Тестийн нэр<input id="manualQuizTitle" required maxlength="100" placeholder="Жишээ: Монгол орны газар зүйн сорил" /></label>
+                    <label class="field">Хичээл<select id="manualQuizSubject" required></select></label>
+                    <label class="field">Сэдэв<input id="manualQuizTopic" required maxlength="120" placeholder="Жишээ: Монгол орны гол мөрөн" /></label>
+                  </div>
+                  <div class="manual-question-list" id="manualQuestionList"></div>
+                  <div class="manual-quick-add">
+                    <span>Хурдан эхлүүлэх:</span>
+                    <button class="manual-quick-count" id="manualFiveQuestions" type="button">5 асуулттай тест</button>
+                    <button class="manual-quick-count" id="manualTenQuestions" type="button">10 асуулттай тест</button>
+                  </div>
+                  <button class="manual-add-question" id="manualAddQuestion" type="button">＋ Асуулт нэмэх</button>
+                  <div class="builder-error" id="manualBuilderError" role="alert" hidden></div>
+                  <button class="manual-start-button" type="submit">Миний тестийг эхлүүлэх <span aria-hidden="true">→</span></button>
+                </form>
+              </div>
+            </section>
+            <div class="grade-guidance" id="gradeGuidance"><span class="grade-stage-badge" id="gradeStageBadge">Бага анги</span><span id="gradeStageDescription">Ангийг сонго. AI сорилын ахисан түвшин бага ангийн хялбар давтлага биш, тухайн ангид тохирсон сорилт байна.</span></div>
+            <p class="source-note"><span aria-hidden="true">ⓘ</span> Газар зүйн локал жишиг санд анги тус бүрийн 30 асуулт бий. Асуултуудад Монгол орны аялал, зам сонголт, ус, цаг агаар, хот төлөвлөлт зэрэг бодит нөхцөлт жишээ орсон. Сэдэв сонгоод ангийн асуултуудаа сорь; илүү урт тестэд AI-аар 20–50 шинэ асуулт үүсгэж болно. Сурах бичгийн бүлэг, багшийн заавраа нэмбэл AI хүсэлтэд хамт явна. Жишиг сан нь хөтөлбөртэй албан ёсоор баталгаажаагүй тул багштайгаа тулган нягтлаарай.</p>
+            <div class="builder-error" id="builderError" role="alert" hidden></div>
+          </section>
+
+          <section class="quiz-card" id="quizCard" aria-live="polite" hidden>
+            <div class="quiz-top">
+              <div>
+                <span class="quiz-subject" id="quizSubject"></span>
+                <h2 id="quizTopic"></h2>
+                <span class="question-type-badge" id="questionTypeBadge" hidden></span>
+                <span class="question-difficulty-badge" id="questionDifficultyBadge" hidden></span>
+              </div>
+              <button class="close-quiz" id="closeQuiz" type="button" aria-label="Тест хаах">×</button>
+            </div>
+            <div class="progress-info">
+              <span id="questionCounter"></span>
+              <span id="scoreCounter"></span>
+            </div>
+            <div class="progress-track"><span id="progressBar"></span></div>
+            <div id="questionView">
+              <h3 id="questionText"></h3>
+              <p class="question-instruction" id="questionInstruction" hidden></p>
+              <div class="quiz-learning-goal" id="quizLearningGoal" hidden>
+                <span>СУРАХ ЗОРИЛГО</span><p id="quizLearningGoalText"></p><small id="quizThinkingLevel"></small>
+              </div>
+              <section class="quiz-visual" id="quizVisual" aria-label="Асуултын ойлголтын зураглал" hidden>
+                <div class="quiz-visual-heading"><span class="eyebrow">ӨӨРӨӨ БОДОХОД ТУСЛАХ ДҮРСЛЭЛ</span><strong id="quizVisualTitle"></strong></div>
+                <canvas id="quizVisualCanvas" role="img"></canvas>
+                <p id="quizVisualDescription"></p>
+                <div class="ai-visual-labels" id="quizVisualLabels"></div>
+                <small>Энэ нь бодит нөхцөлд тулгуурласан схемэн зураглал; хэмжээс, байршлын нарийвчлалтай газрын зураг биш.</small>
+              </section>
+              <div class="answers" id="answerList"></div>
+              <div class="short-answer-entry" id="shortAnswerEntry" hidden>
+                <label for="shortAnswerInput">Хариултаа бичээд өөрөө шалга</label>
+                <input id="shortAnswerInput" type="text" maxlength="240" autocomplete="off" aria-label="Богино хариулт" placeholder="Хариултаа энд бич..." />
+              </div>
+              <div class="phrase-card" id="phraseCard" hidden>
+                <div>
+                  <span class="phrase-label">СОНСОЖ, ДУУДАЖ ҮЗЭЭРЭЙ</span>
+                  <strong id="phraseText"></strong>
+                  <span id="phrasePronunciation"></span>
+                </div>
+                <button class="speak-button" id="speakButton" type="button" aria-label="Гадаад үгийг сонсох">
+                  <span aria-hidden="true">♫</span> Сонсох
+                </button>
+              </div>
+              <div class="answer-feedback" id="answerFeedback" hidden></div>
+              <div class="quiz-actions">
+                <span class="answer-hint" id="answerHint">Зөв гэж бодсон хариултаа сонгоорой.</span>
+                <button class="next-button" id="nextButton" type="button" disabled>Шалгах <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+            <div class="result-view" id="resultView" hidden>
+              <span class="result-icon" id="resultIcon" aria-hidden="true">✦</span>
+              <p class="eyebrow">ТЕСТИЙН ДҮН</p>
+              <h3 id="resultTitle"></h3>
+              <p class="result-score" id="resultScore"></p>
+              <p class="result-copy" id="resultCopy"></p>
+              <div class="xp-reward" id="xpReward"><span aria-hidden="true">✦</span><strong id="xpRewardValue">+0 XP</strong><small>туршлагын оноо</small></div>
+              <p class="xp-breakdown" id="xpBreakdown"></p>
+              <section class="learning-report" id="learningReport" aria-labelledby="reportHeading">
+                <div class="report-heading">
+                  <div>
+                    <p class="eyebrow">СУРАЛЦАХ НОТОЛГОО</p>
+                    <h4 id="reportHeading">Миний ахицын тайлан</h4>
+                  </div>
+                  <span class="report-scope" id="reportScope"></span>
+                </div>
+                <p class="report-intro" id="reportIntro"></p>
+                <div class="report-metrics" aria-label="Сорилын үр дүн">
+                  <div><strong id="reportAccuracy"></strong><span>нарийвчлал</span></div>
+                  <div><strong id="reportCorrect"></strong><span>зөв хариулт</span></div>
+                  <div><strong id="reportTopics"></strong><span>хамарсан сэдэв</span></div>
+                </div>
+                <div class="report-topic-grid">
+                  <div class="report-topic-group">
+                    <h5><span aria-hidden="true">✓</span> Сайн хийсэн</h5>
+                    <ul id="reportStrengths"></ul>
+                  </div>
+                  <div class="report-topic-group report-focus-group">
+                    <h5><span aria-hidden="true">↗</span> Дараа нь бататгах</h5>
+                    <ul id="reportFocus"></ul>
+                  </div>
+                </div>
+                <div class="report-review" id="reportReview"></div>
+                <p class="report-caveat">Энэ бол богино жишиг сорилын ажиглалт бөгөөд албан ёсны дүн, сургалтын хөтөлбөрийн үнэлгээ биш.</p>
+                <div class="report-actions">
+                  <button class="report-ai-button" id="reportAiButton" type="button">Алдаагаа AI багшаар тайлбарлуулах <span aria-hidden="true">→</span></button>
+                  <button class="report-print-button" id="reportPrintButton" type="button">Хэвлэх / PDF хадгалах <span aria-hidden="true">↗</span></button>
+                </div>
+              </section>
+              <button class="start-button retry-button" id="retryButton" type="button">Дахин тест хийх <span aria-hidden="true">↻</span></button>
+            </div>
+          </section>
+
+          <section class="subject-section" id="subjects">
+            <div class="section-title">
+              <div><p class="eyebrow">СОНГОН СУДЛАХ</p><h2>Өөрийн сонирхлыг ол</h2></div>
+              <span id="subjectTotalLabel">17 хичээл</span>
+            </div>
+            <div class="subject-tools">
+              <div class="subject-filters" role="group" aria-label="Хичээлийг төрлөөр шүүх">
+                <button class="subject-filter active" type="button" data-category="all" aria-pressed="true">Бүгд</button>
+                <button class="subject-filter" type="button" data-category="core" aria-pressed="false">Ерөнхий хичээл</button>
+                <button class="subject-filter" type="button" data-category="language" aria-pressed="false">Дэлхийн хэл</button>
+              </div>
+              <label class="subject-search">
+                <span aria-hidden="true">⌕</span>
+                <input id="subjectSearch" type="search" placeholder="Хичээл хайх..." aria-label="Хичээл хайх" />
+              </label>
+            </div>
+            <div class="subject-grid" id="subjectGrid"></div>
+            <p class="no-subjects" id="noSubjects" hidden>Хайлттай тохирох хичээл олдсонгүй.</p>
+          </section>
+
+          <section class="world-section" aria-labelledby="worldHeading">
+            <div class="world-card">
+              <div class="world-copy">
+                <p class="eyebrow">МЭДЛЭГЭЭР ДЭЛХИЙГ НЭЭ</p>
+                <h2 id="worldHeading">Нэг газрын зураг.<br /><span>Нэг шинэ нээлт.</span></h2>
+                <p>Бөмбөрцгийг чирж эргүүлээд тив, далай, дэлхийн бүс нутгуудыг ажигла. Дараа нь сорилоор мэдлэгээ шалгаарай.</p>
+                <a href="#builder">Газар зүйн сорил зохиох <span aria-hidden="true">↗</span></a>
+              </div>
+              <div class="globe-stage">
+                <canvas id="worldGlobe" role="img" aria-label="Чирж эргүүлж болох 3D дэлхийн бөмбөрцөг"></canvas>
+                <span class="globe-label label-asia">АЗИ</span>
+                <span class="globe-label label-europe">ЕВРОП</span>
+                <span class="globe-hint">ЧИРЖ ЭРГҮҮЛЭХ</span>
+              </div>
+            </div>
+          </section>
+          <footer class="page-footer">Мэдлэг бол өдөр бүрийн жижиг ахиц <span aria-hidden="true">✦</span></footer>
+        </div>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
