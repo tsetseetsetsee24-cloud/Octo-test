@@ -28,12 +28,22 @@ DIFFICULTY_LEVELS = {"grade", "advanced", "deep"}
 MAX_REQUESTS_PER_MINUTE = 12
 RATE_WINDOW_SECONDS = 60
 MAX_COMPETITION_QUESTIONS = 30
+MAX_SCORE_QUESTIONS = 90
 COMPETITION_DB_PATH = Path(os.environ.get(
     "SORIL_COMPETITION_DB",
     str(ROOT / "competition.sqlite3"),
 ))
 competition_db_lock = threading.Lock()
 VISUAL_KINDS = {
+    "mapScale",
+    "compass",
+    "watershed",
+    "terrain",
+    "climate",
+    "accessibility",
+    "route",
+    "environment",
+    "mapScene",
     "sphere",
     "triangle",
     "atom",
@@ -967,7 +977,7 @@ class SorilHandler(SimpleHTTPRequestHandler):
             if (
                 not isinstance(correct, int) or isinstance(correct, bool)
                 or not isinstance(total, int) or isinstance(total, bool)
-                or not 1 <= total <= 50 or not 0 <= correct <= total
+                or not 1 <= total <= MAX_SCORE_QUESTIONS or not 0 <= correct <= total
             ):
                 raise TutorError(400, "invalid_score", "Онооны утга буруу байна.")
             connection = competition_db()

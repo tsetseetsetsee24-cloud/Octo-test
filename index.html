@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f5f6f8" />
     <meta name="description" content="Газар зүйн жишиг болон AI сорил зохиож, Монгол орон ба дэлхийн тухай мэдлэгээ шалгаарай." />
     <title>Сорил — Газар зүйн мэдлэг</title>
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <main class="app">
@@ -283,15 +283,13 @@
               <div class="field">
                 <label for="questionCountSelect">Асуултын тоо</label>
                 <select id="questionCountSelect" name="questionCount">
-                  <option value="30" selected>30 асуулт · ангийн жишиг сан</option>
-                  <option value="20">20 асуулт · AI сорил</option>
-                  <option value="30">30 асуулт</option>
+                  <option value="20">20 асуулт</option>
+                  <option value="30" selected>30 асуулт</option>
                   <option value="50">50 асуулт · их сорил</option>
                 </select>
               </div>
               <div class="builder-actions">
-                <button class="start-button" type="submit"><span id="sampleQuizLabel">Суурь жишиг</span><span aria-hidden="true">→</span></button>
-                <button class="ai-quiz-button" id="aiQuizButton" type="button"><span aria-hidden="true">✦</span><span class="ai-quiz-button-label">AI ахисан сорил үүсгэх</span></button>
+                <button class="ai-quiz-button" id="aiQuizButton" type="submit"><span aria-hidden="true">✦</span><span class="ai-quiz-button-label">Ахисан түвшний тест · 30 асуулт</span><span aria-hidden="true">→</span></button>
               </div>
             </form>
             <div class="field custom-topic-field">
@@ -357,7 +355,7 @@
                 <span>СУРАХ ЗОРИЛГО</span><p id="quizLearningGoalText"></p><small id="quizThinkingLevel"></small>
               </div>
               <section class="quiz-visual" id="quizVisual" aria-label="Асуултын ойлголтын зураглал" hidden>
-                <div class="quiz-visual-heading"><span class="eyebrow">ӨӨРӨӨ БОДОХОД ТУСЛАХ ДҮРСЛЭЛ</span><strong id="quizVisualTitle"></strong></div>
+                <div class="quiz-visual-heading"><span class="eyebrow">ӨӨРӨӨ БОДОХОД ТУСЛАХ ДҮРСЛЭЛ</span><strong id="quizVisualTitle"></strong><span class="visual-3d-badge">3D ЗАГВАР</span></div>
                 <canvas id="quizVisualCanvas" role="img"></canvas>
                 <p id="quizVisualDescription"></p>
                 <div class="ai-visual-labels" id="quizVisualLabels"></div>
@@ -467,6 +465,9 @@
         </div>
       </section>
     </main>
-    <script src="script.js"></script>
+    <script src="geography-additions-1-4.js"></script>
+    <script src="geography-additions-5-8.js"></script>
+    <script src="geography-additions-9-12.js"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>

@@ -789,8 +789,16 @@ const geographyScenarioEntries = {
   ],
 };
 
+const geographyAdditionalEntries = Object.fromEntries(
+  (window.SORIL_GEOGRAPHY_ADDITIONS || []).map(({ grade, entries }) => [String(grade), entries]),
+);
 const geographyGradeQuestions = Object.entries(geographyGradeEntries).flatMap(([grade, entries]) =>
-  [...entries, ...geographyExtraEntries[grade], ...geographyScenarioEntries[grade]].map(([topic, question, correctAnswer, distractorA, distractorB, distractorC, explanation]) => {
+  [
+    ...entries,
+    ...geographyExtraEntries[grade],
+    ...geographyScenarioEntries[grade],
+    ...(geographyAdditionalEntries[grade] || []),
+  ].map(([topic, question, correctAnswer, distractorA, distractorB, distractorC, explanation]) => {
     const distractors = Array.isArray(distractorA)
       ? distractorA
       : [distractorA, distractorB, distractorC];
@@ -1442,17 +1450,18 @@ function updateTopics() {
     option.textContent = `${topic} · ${topicQuestionCount} асуулт`;
     topicSelect.append(option);
   }
-  updateSampleQuizLabel();
+  updateAiQuizLabel();
 }
 
-function updateSampleQuizLabel() {
-  const topic = topicSelect.value;
-  const pool = getSubjectQuestions(subjectSelect.value).filter(
-    (question) => topic === 'Бүх сэдэв' || question.topic === topic,
-  );
+function updateAiQuizLabel() {
   const requestedCount = Number(document.querySelector('#questionCountSelect').value);
-  const count = Math.min(requestedCount, pool.length);
-  document.querySelector('#sampleQuizLabel').textContent = `Суурь · ${count} асуулт`;
+  const difficulty = {
+    grade: 'Ангийн жишиг',
+    advanced: 'Ахисан түвшний',
+    deep: 'Гүнзгий түвшний',
+  }[difficultySelect.value];
+  aiQuizButton.querySelector('.ai-quiz-button-label').textContent =
+    `${difficulty} тест · ${requestedCount} асуулт`;
 }
 
 function addManualOption(card) {
@@ -1709,15 +1718,10 @@ function populateGradeOptions() {
 function updateGradeGuidance() {
   const grade = Number(gradeSelect.value);
   const stage = getGradeStage(grade);
-  const difficultyLabels = {
-    grade: 'AI ангийн жишиг · 20+ асуулт',
-    advanced: 'AI ахисан · 20+ асуулт',
-    deep: 'AI гүнзгий · 20+ асуулт',
-  };
   document.querySelector('#gradeStageBadge').textContent = stage.title;
   document.querySelector('#gradeStageDescription').textContent =
     `${grade}-р анги · ${stage.note} ${difficultySelect.value === 'advanced' ? 'Ахисан сорил нь энэ ангийн мэдлэгийг олон алхмаар сорьно.' : difficultySelect.value === 'deep' ? 'Гүнзгий сорил нь шинэ дээд ангийн сэдэв нэмэхгүйгээр нарийн бодолт шаардна.' : 'Ангийн жишиг нь түвшний ойлголт, хэрэглээг тэнцвэртэй шалгана.'}`;
-  document.querySelector('.ai-quiz-button-label').textContent = difficultyLabels[difficultySelect.value];
+  updateAiQuizLabel();
   if (aiConnection.dataset.state === 'ready') {
     document.querySelector('#aiFormHint').textContent = `${grade}-р ангийн түвшинд тайлбарлана`;
   }
@@ -2060,46 +2064,15 @@ function renderLearningReport(subject, percentage) {
   reportAiButton.disabled = !latestMistakes.length || aiConnection.dataset.state !== 'ready';
 }
 
-function startQuiz() {
-  const subject = subjectSelect.value;
-  const topic = topicSelect.value;
-  const pool = getSubjectQuestions(subject).filter((question) => topic === 'Бүх сэдэв' || question.topic === topic);
-  if (!pool.length) {
-    builderError.textContent = `${gradeSelect.value}-р ангид энэ сэдвийн жишиг асуулт одоогоор алга. AI сорилд өөр сэдэв эсвэл ангийн заавраа бичээд оролдоно уу.`;
-    builderError.hidden = false;
-    return;
-  }
-  const requestedCount = Number(document.querySelector('#questionCountSelect').value);
-  const questionCount = Math.min(requestedCount, pool.length);
-  activeQuestions = shuffle(pool).slice(0, questionCount);
-  currentQuestion = 0;
-  score = 0;
-  latestMistakes = [];
-  quizResponses = [];
-  activeQuizSubject = subject;
-  activeQuizTopic = topic === 'Бүх сэдэв' ? '' : topic;
-  activeQuizGrade = Number(gradeSelect.value);
-  activeQuizSource = 'sample';
-  document.querySelector('#quizSubject').textContent = subject;
-  document.querySelector('#quizTopic').textContent =
-    `${topic === 'Бүх сэдэв' ? 'Суурь жишиг · холимог сорил' : `Суурь жишиг · ${topic}`} · ${activeQuizGrade}-р анги`;
-  document.querySelector('#questionView').setAttribute('aria-label', `${subject} хичээлийн ${topic} сэдвийн тест`);
-  quizCard.hidden = false;
-  questionView.hidden = false;
-  resultView.hidden = true;
-  renderQuestion();
-  quizCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
-
 subjectSelect.addEventListener('change', () => {
   updateTopics();
   resetAiConversation();
 });
 topicSelect.addEventListener('change', () => {
   resetAiConversation();
-  updateSampleQuizLabel();
+  updateAiQuizLabel();
 });
-document.querySelector('#questionCountSelect').addEventListener('change', updateSampleQuizLabel);
+document.querySelector('#questionCountSelect').addEventListener('change', updateAiQuizLabel);
  document.querySelector('#manualBuilderToggle').addEventListener('click', (event) => {
    const button = event.currentTarget;
    const panel = document.querySelector('#manualBuilderPanel');
@@ -2157,7 +2130,9 @@ document.querySelector('#questionCountSelect').addEventListener('change', update
    document.querySelector('#manualBuilderError').hidden = true;
    startCustomQuiz(questions);
  });
- difficultySelect.addEventListener('change', updateGradeGuidance);
+ difficultySelect.addEventListener('change', () => {
+   updateGradeGuidance();
+ });
 gradeSelect.addEventListener('change', () => {
   localStorage.setItem(GRADE_KEY, gradeSelect.value);
   updateGradeGuidance();
@@ -2167,14 +2142,20 @@ gradeSelect.addEventListener('change', () => {
 builderForm.addEventListener('submit', (event) => {
   event.preventDefault();
   builderError.hidden = true;
-  startQuiz();
+  generateAiQuiz();
 });
 
-aiQuizButton.addEventListener('click', async () => {
+async function generateAiQuiz() {
+  if (aiQuizButton.disabled || aiConnection.dataset.state !== 'ready') {
+    builderError.textContent = 'AI тест үүсгэхийн тулд серверт OPENAI_API_KEY тохируулсан байх шаардлагатай.';
+    builderError.hidden = false;
+    return;
+  }
   builderError.hidden = true;
   aiQuizButton.disabled = true;
   const label = aiQuizButton.querySelector('.ai-quiz-button-label');
-  label.textContent = 'Ангид тохируулж байна...';
+  const originalLabel = label.textContent;
+  label.textContent = 'Тест бэлдэж байна...';
   const difficulty = difficultySelect.value;
   const count = Math.min(Math.max(Number(document.querySelector('#questionCountSelect').value), 20), 50);
   const quizConfig = {
@@ -2246,8 +2227,10 @@ aiQuizButton.addEventListener('click', async () => {
   } finally {
     updateGradeGuidance();
     aiQuizButton.disabled = aiConnection.dataset.state !== 'ready';
+    if (aiQuizButton.disabled) label.textContent = originalLabel;
+    else updateAiQuizLabel();
   }
-});
+}
 
 nextButton.addEventListener('click', () => {
   if (!hasCheckedAnswer) {
@@ -2268,10 +2251,10 @@ document.querySelector('#closeQuiz').addEventListener('click', () => {
 });
 
 document.querySelector('#retryButton').addEventListener('click', () => {
-  if (activeQuizSource === 'ai') aiQuizButton.click();
+  if (activeQuizSource === 'ai') generateAiQuiz();
   else if (activeQuizSource === 'custom') startCustomQuiz(savedManualQuestions);
   else if (activeQuizSource === 'room') startCompetitionRoom();
-  else startQuiz();
+  else generateAiQuiz();
 });
 document.querySelector('.tutor-action').addEventListener('click', (event) => {
   const action = event.currentTarget;
@@ -2280,7 +2263,7 @@ document.querySelector('.tutor-action').addEventListener('click', (event) => {
   updateTopics();
   topicSelect.value = action.dataset.topic;
   document.querySelector('#questionCountSelect').value = '20';
-  updateSampleQuizLabel();
+  updateAiQuizLabel();
 });
 
 subjectSearch.addEventListener('input', filterSubjects);
@@ -2393,7 +2376,7 @@ function drawAiVisual(visual, canvas = aiVisualCanvas) {
   }
   const bounds = canvas.getBoundingClientRect();
   const width = Math.max(bounds.width, 280);
-  const height = 240;
+  const height = 280;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * pixelRatio);
   canvas.height = Math.round(height * pixelRatio);
@@ -2401,15 +2384,80 @@ function drawAiVisual(visual, canvas = aiVisualCanvas) {
   context.clearRect(0, 0, width, height);
 
   const background = context.createLinearGradient(0, 0, width, height);
-  background.addColorStop(0, '#f4f1ff');
-  background.addColorStop(1, '#eaf4ff');
+  background.addColorStop(0, '#f8f7ff');
+  background.addColorStop(.52, '#edf3ff');
+  background.addColorStop(1, '#dfe9fa');
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
 
   const cx = width / 2;
-  const cy = height / 2;
+  const cy = height * .47;
   const scale = Math.min(Math.max(width / 420, .72), 1);
   const colors = ['#7864e8', '#54a9d8', '#edaa6c', '#70bd9c', '#c57be2', '#f07883'];
+  const glow = context.createRadialGradient(cx, cy - 18 * scale, 8, cx, cy - 18 * scale, width * .48);
+  glow.addColorStop(0, 'rgba(255,255,255,.92)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+
+  const floorY = height * .7;
+  const floor = context.createLinearGradient(0, floorY, 0, height);
+  floor.addColorStop(0, 'rgba(136,151,204,.05)');
+  floor.addColorStop(1, 'rgba(104,123,181,.24)');
+  context.fillStyle = floor;
+  context.fillRect(0, floorY, width, height - floorY);
+  context.save();
+  context.beginPath();
+  context.rect(0, floorY, width, height - floorY);
+  context.clip();
+  for (let index = -6; index <= 6; index += 1) {
+    context.beginPath();
+    context.moveTo(cx + index * 12 * scale, floorY);
+    context.lineTo(cx + index * width * .18, height);
+    context.strokeStyle = 'rgba(95,111,169,.12)';
+    context.lineWidth = 1;
+    context.stroke();
+  }
+  for (let index = 0; index < 5; index += 1) {
+    const y = floorY + (height - floorY) * ((index + 1) / 6) ** 1.65;
+    context.beginPath();
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+    context.strokeStyle = `rgba(95,111,169,${.06 + index * .015})`;
+    context.lineWidth = 1;
+    context.stroke();
+  }
+  context.restore();
+
+  const platformY = cy + 74 * scale;
+  context.beginPath();
+  context.ellipse(cx, platformY + 13 * scale, 137 * scale, 24 * scale, 0, 0, Math.PI * 2);
+  context.fillStyle = 'rgba(64,78,133,.18)';
+  context.shadowColor = 'rgba(55,69,125,.22)';
+  context.shadowBlur = 20;
+  context.shadowOffsetY = 8;
+  context.fill();
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
+  const platformSide = context.createLinearGradient(0, platformY - 5 * scale, 0, platformY + 20 * scale);
+  platformSide.addColorStop(0, '#aeb8df');
+  platformSide.addColorStop(1, '#7f8dbf');
+  context.beginPath();
+  context.ellipse(cx, platformY + 4 * scale, 126 * scale, 22 * scale, 0, 0, Math.PI * 2);
+  context.fillStyle = platformSide;
+  context.fill();
+  const platformTop = context.createLinearGradient(cx - 100 * scale, platformY - 12 * scale, cx + 100 * scale, platformY + 14 * scale);
+  platformTop.addColorStop(0, '#fff');
+  platformTop.addColorStop(.5, '#eef0ff');
+  platformTop.addColorStop(1, '#c6cbed');
+  context.beginPath();
+  context.ellipse(cx, platformY, 126 * scale, 22 * scale, 0, 0, Math.PI * 2);
+  context.fillStyle = platformTop;
+  context.fill();
+  context.strokeStyle = 'rgba(255,255,255,.9)';
+  context.lineWidth = 1.5;
+  context.stroke();
+
   const ball = (x, y, radius, color) => {
     const shade = context.createRadialGradient(x - radius * .35, y - radius * .4, radius * .08, x, y, radius);
     shade.addColorStop(0, '#ffffff');
@@ -2449,116 +2497,268 @@ function drawAiVisual(visual, canvas = aiVisualCanvas) {
   };
 
   if (visual.kind === 'mapScale') {
-    context.fillStyle = '#f6f7e9';
-    context.fillRect(cx - 145 * scale, cy - 69 * scale, 290 * scale, 138 * scale);
-    for (let x = -120; x <= 120; x += 40) line(cx + x * scale, cy - 69 * scale, cx + x * scale, cy + 69 * scale, 'rgba(95,133,126,.13)');
-    for (let y = -50; y <= 50; y += 25) line(cx - 145 * scale, cy + y * scale, cx + 145 * scale, cy + y * scale, 'rgba(95,133,126,.13)');
+    const map = [
+      [cx - 135 * scale, cy - 56 * scale],
+      [cx + 115 * scale, cy - 76 * scale],
+      [cx + 140 * scale, cy + 42 * scale],
+      [cx - 110 * scale, cy + 62 * scale],
+    ];
     context.beginPath();
-    context.moveTo(cx - 105 * scale, cy + 36 * scale);
-    context.bezierCurveTo(cx - 44 * scale, cy - 56 * scale, cx + 10 * scale, cy + 56 * scale, cx + 91 * scale, cy - 26 * scale);
-    context.strokeStyle = '#d7a969';
-    context.lineWidth = 7 * scale;
+    map.forEach(([x, y], index) => index ? context.lineTo(x, y + 10 * scale) : context.moveTo(x, y + 10 * scale));
+    context.closePath();
+    context.fillStyle = '#8e9a79';
+    context.fill();
+    context.beginPath();
+    map.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
+    context.closePath();
+    const mapFill = context.createLinearGradient(cx - 100 * scale, cy - 60 * scale, cx + 100 * scale, cy + 60 * scale);
+    mapFill.addColorStop(0, '#f8f8e9');
+    mapFill.addColorStop(1, '#d8e5c4');
+    context.fillStyle = mapFill;
+    context.shadowColor = 'rgba(59,73,112,.2)';
+    context.shadowBlur = 10;
+    context.shadowOffsetY = 4;
+    context.fill();
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
+    context.save();
+    context.beginPath();
+    map.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
+    context.closePath();
+    context.clip();
+    for (let x = -140; x <= 140; x += 35) {
+      line(cx + x * scale, cy - 90 * scale, cx + (x + 25) * scale, cy + 75 * scale, 'rgba(95,133,126,.2)');
+    }
+    for (let y = -60; y <= 60; y += 24) {
+      line(cx - 150 * scale, cy + y * scale, cx + 150 * scale, cy + (y - 10) * scale, 'rgba(95,133,126,.18)');
+    }
+    context.beginPath();
+    context.moveTo(cx - 100 * scale, cy + 30 * scale);
+    context.bezierCurveTo(cx - 42 * scale, cy - 46 * scale, cx + 17 * scale, cy + 47 * scale, cx + 92 * scale, cy - 28 * scale);
+    context.strokeStyle = 'rgba(60,82,132,.3)';
+    context.lineWidth = 13 * scale;
     context.lineCap = 'round';
     context.stroke();
-    point(cx - 105 * scale, cy + 36 * scale, '#5d75d8');
-    point(cx + 91 * scale, cy - 26 * scale, '#ed8e81');
-    text('A', cx - 105 * scale, cy + 19 * scale, '#4d60b5', 11);
-    text('B', cx + 91 * scale, cy - 43 * scale, '#b85d58', 11);
-    line(cx - 105 * scale, cy + 82 * scale, cx + 91 * scale, cy + 82 * scale, '#55536f');
-    line(cx - 105 * scale, cy + 75 * scale, cx - 105 * scale, cy + 88 * scale, '#55536f');
-    line(cx + 91 * scale, cy + 75 * scale, cx + 91 * scale, cy + 88 * scale, '#55536f');
-    text('Зураг дээрх зай  →  масштаб  →  бодит зай', cx, cy + 103 * scale, '#55536f', 11);
-  } else if (visual.kind === 'compass') {
-    const radius = 69 * scale;
     context.beginPath();
-    context.arc(cx, cy, radius, 0, Math.PI * 2);
-    context.fillStyle = '#fff';
-    context.fill();
-    context.strokeStyle = '#d9d4f1';
+    context.moveTo(cx - 100 * scale, cy + 25 * scale);
+    context.bezierCurveTo(cx - 42 * scale, cy - 51 * scale, cx + 17 * scale, cy + 42 * scale, cx + 92 * scale, cy - 33 * scale);
+    context.strokeStyle = '#d7a969';
+    context.lineWidth = 6 * scale;
+    context.stroke();
+    point(cx - 100 * scale, cy + 25 * scale, '#5d75d8');
+    point(cx + 92 * scale, cy - 33 * scale, '#ed8e81');
+    context.restore();
+    context.beginPath();
+    context.moveTo(cx - 102 * scale, cy + 77 * scale);
+    context.lineTo(cx + 90 * scale, cy + 61 * scale);
+    context.strokeStyle = '#55536f';
     context.lineWidth = 2;
     context.stroke();
-    line(cx - radius, cy, cx + radius, cy, '#d6d3e6');
-    line(cx, cy - radius, cx, cy + radius, '#d6d3e6');
+    text('A', cx - 100 * scale, cy + 9 * scale, '#4d60b5', 11);
+    text('B', cx + 92 * scale, cy - 49 * scale, '#b85d58', 11);
+    text('Зураг  →  масштаб  →  бодит зай', cx, cy + 130 * scale, '#55536f', 11);
+  } else if (visual.kind === 'compass') {
+    const radius = 70 * scale;
     context.beginPath();
-    context.moveTo(cx, cy - 53 * scale);
-    context.lineTo(cx - 14 * scale, cy + 12 * scale);
-    context.lineTo(cx, cy + 3 * scale);
-    context.lineTo(cx + 14 * scale, cy + 12 * scale);
-    context.closePath();
-    context.fillStyle = '#6658d4';
+    context.ellipse(cx, cy + 5 * scale, radius + 8 * scale, radius * .72, 0, 0, Math.PI * 2);
+    context.fillStyle = 'rgba(69,78,125,.22)';
+    context.shadowColor = 'rgba(56,67,113,.25)';
+    context.shadowBlur = 13;
     context.fill();
+    context.shadowBlur = 0;
+    const rim = context.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    rim.addColorStop(0, '#fff');
+    rim.addColorStop(.35, '#aeb8da');
+    rim.addColorStop(.7, '#64749e');
+    rim.addColorStop(1, '#e9eaff');
     context.beginPath();
-    context.moveTo(cx, cy + 53 * scale);
-    context.lineTo(cx - 14 * scale, cy - 12 * scale);
-    context.lineTo(cx, cy - 3 * scale);
-    context.lineTo(cx + 14 * scale, cy - 12 * scale);
-    context.closePath();
-    context.fillStyle = '#ea8f9b';
+    context.ellipse(cx, cy, radius + 7 * scale, radius * .76, 0, 0, Math.PI * 2);
+    context.fillStyle = rim;
     context.fill();
-    text('Х', cx, cy - 80 * scale, '#5552d6', 13);
-    text('Ө', cx, cy + 92 * scale, '#77758d', 12);
-    text('Б', cx + 91 * scale, cy + 4 * scale, '#77758d', 12);
-    text('З', cx - 91 * scale, cy + 4 * scale, '#77758d', 12);
-    text('Чигээ ол: эхлээд хойд зүгийг тогтоо', cx, cy + 112 * scale, '#55536f', 11);
-  } else if (visual.kind === 'watershed') {
-    context.fillStyle = '#eaf5ff';
-    context.fillRect(0, cy + 6 * scale, width, 105 * scale);
+    const face = context.createRadialGradient(cx - 20 * scale, cy - 20 * scale, 6, cx, cy, radius);
+    face.addColorStop(0, '#fff');
+    face.addColorStop(1, '#e6e9f8');
     context.beginPath();
-    context.moveTo(0, cy + 62 * scale);
-    context.lineTo(cx - 112 * scale, cy - 39 * scale);
-    context.lineTo(cx - 52 * scale, cy + 8 * scale);
-    context.lineTo(cx + 2 * scale, cy - 67 * scale);
-    context.lineTo(cx + 64 * scale, cy + 13 * scale);
-    context.lineTo(cx + 126 * scale, cy - 23 * scale);
-    context.lineTo(width, cy + 58 * scale);
-    context.lineTo(width, height);
-    context.lineTo(0, height);
-    context.closePath();
-    context.fillStyle = '#b7d8a2';
+    context.ellipse(cx, cy - 2 * scale, radius - 5 * scale, radius * .66, 0, 0, Math.PI * 2);
+    context.fillStyle = face;
     context.fill();
-    context.beginPath();
-    context.moveTo(cx - 130 * scale, cy - 24 * scale);
-    context.lineTo(cx - 84 * scale, cy - 46 * scale);
-    context.lineTo(cx - 58 * scale, cy - 14 * scale);
-    context.closePath();
-    context.fillStyle = '#fff';
-    context.fill();
-    context.beginPath();
-    context.moveTo(cx - 24 * scale, cy - 36 * scale);
-    context.lineTo(cx + 2 * scale, cy - 67 * scale);
-    context.lineTo(cx + 29 * scale, cy - 32 * scale);
-    context.closePath();
-    context.fillStyle = '#fff';
-    context.fill();
-    context.beginPath();
-    context.moveTo(cx - 25 * scale, cy - 23 * scale);
-    context.bezierCurveTo(cx - 47 * scale, cy + 12 * scale, cx + 55 * scale, cy + 30 * scale, cx + 10 * scale, cy + 83 * scale);
-    context.strokeStyle = '#45a6d8';
-    context.lineWidth = 11 * scale;
-    context.lineCap = 'round';
+    context.strokeStyle = 'rgba(255,255,255,.9)';
+    context.lineWidth = 2.5;
     context.stroke();
-    point(cx + 93 * scale, cy + 7 * scale, '#e58a76');
-    text('Дээд урсгал', cx - 98 * scale, cy - 55 * scale, '#477a59', 10);
-    text('Доод урсгал', cx + 76 * scale, cy + 50 * scale, '#477a59', 10);
-    text('Ус урсах чиглэл  ↓', cx, cy + 108 * scale, '#347da8', 11);
-  } else if (visual.kind === 'terrain') {
-    [1, .82, .64, .46, .28].forEach((factor, index) => {
+    for (let index = 0; index < 16; index += 1) {
+      const angle = index * Math.PI / 8;
+      const inner = index % 4 === 0 ? 53 : 59;
+      line(
+        cx + Math.cos(angle) * inner * scale,
+        cy - 2 * scale + Math.sin(angle) * inner * .66 * scale,
+        cx + Math.cos(angle) * 64 * scale,
+        cy - 2 * scale + Math.sin(angle) * 64 * .66 * scale,
+        '#a1a8c3',
+      );
+    }
+    context.save();
+    context.translate(cx, cy - 2 * scale);
+    context.scale(1, .68);
+    context.beginPath();
+    context.moveTo(0, -55 * scale);
+    context.lineTo(-14 * scale, 12 * scale);
+    context.lineTo(0, 4 * scale);
+    context.lineTo(14 * scale, 12 * scale);
+    context.closePath();
+    context.fillStyle = 'rgba(55,57,104,.28)';
+    context.fill();
+    context.beginPath();
+    context.moveTo(0, -56 * scale);
+    context.lineTo(-13 * scale, 10 * scale);
+    context.lineTo(0, 2 * scale);
+    context.lineTo(13 * scale, 10 * scale);
+    context.closePath();
+    const northNeedle = context.createLinearGradient(-13 * scale, 0, 13 * scale, 0);
+    northNeedle.addColorStop(0, '#a69bff');
+    northNeedle.addColorStop(.5, '#6658d4');
+    northNeedle.addColorStop(1, '#3f3895');
+    context.fillStyle = northNeedle;
+    context.fill();
+    context.beginPath();
+    context.moveTo(0, 56 * scale);
+    context.lineTo(-13 * scale, -10 * scale);
+    context.lineTo(0, -2 * scale);
+    context.lineTo(13 * scale, -10 * scale);
+    context.closePath();
+    const southNeedle = context.createLinearGradient(-13 * scale, 0, 13 * scale, 0);
+    southNeedle.addColorStop(0, '#ffc1c8');
+    southNeedle.addColorStop(1, '#d66478');
+    context.fillStyle = southNeedle;
+    context.fill();
+    const pin = context.createRadialGradient(-2 * scale, -4 * scale, 1, 0, 0, 8 * scale);
+    pin.addColorStop(0, '#fff');
+    pin.addColorStop(.45, '#a5acc8');
+    pin.addColorStop(1, '#515d85');
+    context.beginPath();
+    context.arc(0, 0, 7 * scale, 0, Math.PI * 2);
+    context.fillStyle = pin;
+    context.fill();
+    context.restore();
+    text('Х', cx, cy - 72 * scale, '#5552d6', 13);
+    text('Ө', cx, cy + 76 * scale, '#77758d', 12);
+    text('Б', cx + 84 * scale, cy + 2 * scale, '#77758d', 12);
+    text('З', cx - 84 * scale, cy + 2 * scale, '#77758d', 12);
+    text('Хойд зүгийг тогтоогоод чиглэлээ унш', cx, cy + 130 * scale, '#55536f', 11);
+  } else if (visual.kind === 'watershed') {
+    const mountains = [
+      [cx - 142 * scale, cy + 48 * scale],
+      [cx - 96 * scale, cy - 31 * scale],
+      [cx - 47 * scale, cy + 12 * scale],
+      [cx + 3 * scale, cy - 72 * scale],
+      [cx + 53 * scale, cy + 4 * scale],
+      [cx + 104 * scale, cy - 36 * scale],
+      [cx + 145 * scale, cy + 45 * scale],
+    ];
+    context.beginPath();
+    mountains.forEach(([x, y], index) => index ? context.lineTo(x + 11 * scale, y + 13 * scale) : context.moveTo(x + 11 * scale, y + 13 * scale));
+    context.lineTo(cx + 145 * scale, cy + 66 * scale);
+    context.lineTo(cx - 142 * scale, cy + 66 * scale);
+    context.closePath();
+    context.fillStyle = '#7a986f';
+    context.fill();
+    context.beginPath();
+    mountains.forEach(([x, y], index) => index ? context.lineTo(x, y) : context.moveTo(x, y));
+    context.lineTo(cx + 145 * scale, cy + 47 * scale);
+    context.lineTo(cx - 142 * scale, cy + 47 * scale);
+    context.closePath();
+    const land = context.createLinearGradient(0, cy - 75 * scale, 0, cy + 55 * scale);
+    land.addColorStop(0, '#d7e8bb');
+    land.addColorStop(.55, '#a8cf9b');
+    land.addColorStop(1, '#6dba91');
+    context.fillStyle = land;
+    context.fill();
+    mountains.slice(1, -1).forEach(([x, y], index) => {
       context.beginPath();
-      context.ellipse(cx, cy + 19 * scale, 132 * factor * scale, 69 * factor * scale, -0.12, 0, Math.PI * 2);
-      context.strokeStyle = ['#7a9f76', '#87aa7f', '#9cb885', '#b0c58e', '#d2d59b'][index];
-      context.lineWidth = 3 * scale;
-      context.stroke();
+      context.moveTo(x - 24 * scale, y + 35 * scale);
+      context.lineTo(x, y);
+      context.lineTo(x + 39 * scale, y + 45 * scale);
+      context.closePath();
+      context.fillStyle = index % 2 ? 'rgba(76,132,103,.28)' : 'rgba(255,255,255,.3)';
+      context.fill();
+    });
+    [[cx - 96 * scale, cy - 31 * scale], [cx + 3 * scale, cy - 72 * scale]].forEach(([x, y]) => {
+      context.beginPath();
+      context.moveTo(x - 15 * scale, y + 24 * scale);
+      context.lineTo(x, y);
+      context.lineTo(x + 17 * scale, y + 24 * scale);
+      context.closePath();
+      context.fillStyle = '#fff';
+      context.fill();
     });
     context.beginPath();
-    context.moveTo(cx - 106 * scale, cy + 44 * scale);
-    context.lineTo(cx - 35 * scale, cy - 56 * scale);
-    context.lineTo(cx + 40 * scale, cy + 47 * scale);
-    context.strokeStyle = '#8b7666';
-    context.lineWidth = 4 * scale;
+    context.moveTo(cx - 95 * scale, cy - 12 * scale);
+    context.bezierCurveTo(cx - 58 * scale, cy + 24 * scale, cx + 52 * scale, cy + 18 * scale, cx + 18 * scale, cy + 60 * scale);
+    context.strokeStyle = 'rgba(41,104,161,.3)';
+    context.lineWidth = 16 * scale;
+    context.lineCap = 'round';
     context.stroke();
-    text('Өндөр', cx - 35 * scale, cy - 69 * scale, '#665647', 10);
-    text('Нам', cx + 111 * scale, cy + 47 * scale, '#567c55', 10);
-    text('Контур ойртох тусам налуу огцом', cx, cy + 105 * scale, '#55536f', 11);
+    context.beginPath();
+    context.moveTo(cx - 95 * scale, cy - 16 * scale);
+    context.bezierCurveTo(cx - 58 * scale, cy + 20 * scale, cx + 52 * scale, cy + 14 * scale, cx + 18 * scale, cy + 56 * scale);
+    context.strokeStyle = '#45a6d8';
+    context.lineWidth = 10 * scale;
+    context.stroke();
+    point(cx + 91 * scale, cy + 3 * scale, '#e58a76');
+    text('Уулын эх', cx - 91 * scale, cy - 48 * scale, '#477a59', 10);
+    text('Доод урсгал', cx + 78 * scale, cy + 43 * scale, '#477a59', 10);
+    text('Ус нам газар руу урсана  ↓', cx, cy + 130 * scale, '#347da8', 11);
+  } else if (visual.kind === 'terrain') {
+    const baseY = cy + 48 * scale;
+    context.beginPath();
+    context.moveTo(cx - 126 * scale, baseY);
+    context.lineTo(cx - 37 * scale, cy - 76 * scale);
+    context.lineTo(cx + 6 * scale, cy - 14 * scale);
+    context.lineTo(cx + 70 * scale, cy - 61 * scale);
+    context.lineTo(cx + 128 * scale, baseY);
+    context.lineTo(cx + 128 * scale, baseY + 20 * scale);
+    context.lineTo(cx - 126 * scale, baseY + 20 * scale);
+    context.closePath();
+    context.fillStyle = '#71886e';
+    context.fill();
+    context.beginPath();
+    context.moveTo(cx - 126 * scale, baseY);
+    context.lineTo(cx - 37 * scale, cy - 76 * scale);
+    context.lineTo(cx + 6 * scale, cy - 14 * scale);
+    context.lineTo(cx + 70 * scale, cy - 61 * scale);
+    context.lineTo(cx + 128 * scale, baseY);
+    context.closePath();
+    const slope = context.createLinearGradient(cx - 90 * scale, cy - 74 * scale, cx + 100 * scale, baseY);
+    slope.addColorStop(0, '#dcecb4');
+    slope.addColorStop(.45, '#8fc58c');
+    slope.addColorStop(1, '#579783');
+    context.fillStyle = slope;
+    context.fill();
+    context.beginPath();
+    context.moveTo(cx - 37 * scale, cy - 76 * scale);
+    context.lineTo(cx + 6 * scale, cy - 14 * scale);
+    context.lineTo(cx - 26 * scale, cy + 5 * scale);
+    context.closePath();
+    context.fillStyle = 'rgba(67,112,100,.32)';
+    context.fill();
+    context.beginPath();
+    context.moveTo(cx + 70 * scale, cy - 61 * scale);
+    context.lineTo(cx + 128 * scale, baseY);
+    context.lineTo(cx + 6 * scale, cy - 14 * scale);
+    context.closePath();
+    context.fillStyle = 'rgba(57,114,106,.25)';
+    context.fill();
+    for (let index = 0; index < 3; index += 1) {
+      const offset = index * 13 * scale;
+      context.beginPath();
+      context.moveTo(cx - (82 - index * 10) * scale, cy + offset);
+      context.quadraticCurveTo(cx - 18 * scale, cy + (18 + offset) * scale, cx + (67 - index * 7) * scale, cy + (8 + offset) * scale);
+      context.strokeStyle = `rgba(255,255,255,${.52 - index * .1})`;
+      context.lineWidth = 1.5 * scale;
+      context.stroke();
+    }
+    text('Өндөрлөг', cx - 37 * scale, cy - 87 * scale, '#665647', 10);
+    text('Нам дор', cx + 103 * scale, baseY + 2 * scale, '#567c55', 10);
+    text('Өндөршил ба налууг харьцуул', cx, cy + 130 * scale, '#55536f', 11);
   } else if (visual.kind === 'climate') {
     context.fillStyle = '#eaf5ff';
     context.fillRect(0, 0, width, height);

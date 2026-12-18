@@ -79,6 +79,7 @@ h1 span { color: var(--purple); }
 .source-note { margin: 14px 0 0; color: #a0a3b2; font-size: 10px; }
 .builder-actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: 9px; }
 .builder-actions .start-button { min-width: 150px; }
+.builder-actions .ai-quiz-button { flex: 1; }
 .ai-quiz-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 41px; padding: 0 14px; border: 1px solid #dcd7f7; border-radius: 7px; color: #6754ce; background: #f8f6ff; font-size: 11px; font-weight: 720; transition: background .16s, border-color .16s, transform .16s; }
 .ai-quiz-button { background: linear-gradient(120deg,#f8f6ff,#f1efff); }
 .ai-quiz-button:hover:not(:disabled) { transform: translateY(-1px); border-color: #bcb1ef; background: #f0edff; }
@@ -130,13 +131,17 @@ h1 span { color: var(--purple); }
 .feedback-incorrect { color: #8e5058; background: #fff5f5; }
 .answer-feedback strong { font-size: 11px; }
 .answer-feedback p { margin: 4px 0 0; }
-.quiz-visual { margin-top: 13px; overflow: hidden; border: 1px solid #e3def7; border-radius: 13px; background: linear-gradient(155deg, #fff 12%, #f9f8ff 100%); box-shadow: 0 12px 30px rgba(80, 66, 156, .09); text-align: left; }
+.quiz-visual { margin-top: 13px; overflow: hidden; border: 1px solid #e3def7; border-radius: 13px; background: linear-gradient(155deg, #fff 12%, #f5f6ff 100%); box-shadow: 0 12px 30px rgba(80, 66, 156, .12), inset 0 1px 0 rgba(255,255,255,.9); text-align: left; }
 .quiz-visual-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 11px 12px 0; }
 .quiz-visual-heading .eyebrow { margin: 0; color: #8d7bd4; font-size: 8px; }
 .quiz-visual-heading strong { color: #50536b; font-size: 10px; }
-#quizVisualCanvas { display: block; width: 100%; height: 220px; }
+#quizVisualCanvas { display: block; width: 100%; height: 260px; filter: drop-shadow(0 9px 12px rgba(65, 77, 132, .12)); transform: perspective(1100px) rotateX(1deg); transform-origin: 50% 70%; animation: quiz-visual-float 5s ease-in-out infinite; }
 .quiz-visual > p { margin: 0; padding: 0 12px 8px; color: #71768b; font-size: 9px; line-height: 1.55; }
 .quiz-visual > small { display: block; padding: 7px 12px; border-top: 1px solid #f0eff5; color: #999bab; font-size: 8px; line-height: 1.45; }
+@keyframes quiz-visual-float {
+  0%, 100% { transform: perspective(1100px) rotateX(1deg) translateY(0); }
+  50% { transform: perspective(1100px) rotateX(1deg) translateY(-3px); }
+}
 .quiz-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
 .answer-hint { color: #9a9eae; font-size: 10px; }
 .next-button { min-height: 37px; padding: 0 13px; border: 0; border-radius: 7px; color: #fff; background: var(--purple); font-size: 10px; font-weight: 700; }
@@ -504,7 +509,7 @@ h1 span { color: var(--purple); }
 .ai-visual-heading .eyebrow { display: block; margin: 0 0 4px; color: #9285d9; }
 .ai-visual-heading h4 { margin: 0; color: #4a4b64; font-size: 11px; }
 .visual-3d-badge { padding: 5px 7px; border: 1px solid #e7e2ff; border-radius: 12px; color: #7664d1; background: #f8f6ff; font-size: 7px; font-weight: 800; letter-spacing: .5px; white-space: nowrap; }
-#aiVisualCanvas { display: block; width: 100%; height: 240px; }
+#aiVisualCanvas { display: block; width: 100%; height: 260px; filter: drop-shadow(0 9px 12px rgba(65, 77, 132, .12)); transform: perspective(1100px) rotateX(1deg); transform-origin: 50% 70%; animation: quiz-visual-float 5s ease-in-out infinite; }
 .ai-visual-description { margin: 0; padding: 0 12px 7px; color: #777b90; font-size: 9px; line-height: 1.55; }
 .ai-visual-labels { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 12px 8px; }
 .ai-visual-labels span { padding: 4px 7px; border: 1px solid #eae7fa; border-radius: 12px; color: #7164b7; background: #fbfaff; font-size: 8px; }
@@ -1134,4 +1139,5 @@ body { font-family: Inter, "Avenir Next", ui-sans-serif, -apple-system, BlinkMac
 
 @media (prefers-reduced-motion: reduce) {
   .competition-play, .world-leaderboard, .competition-button, .world-rank-row { transition: none; }
+  #quizVisualCanvas, #aiVisualCanvas { animation: none; transform: none; }
 }
